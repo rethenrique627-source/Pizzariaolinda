@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Cardapio Pizzaria Olinda22</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Pizzaria Olinda - Delivery</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#f2f2f2;
+}
+
+header{
+  background:#111;
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+  transition: all 0.4s ease;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+header.shrink{
+  padding:8px 15px;
+}
+
+.logo{
+  max-width:160px;
+  transition: all 0.4s ease;
+}
+
+header.shrink .logo{
+  max-width:0;
+  opacity:0;
+}
+
+.container{
+  padding:15px;
+  padding-bottom:180px;
+}
+
+h2{
+  color:#E30613;
+  margin-top:25px;
+}
+
+.card{
+  background:white;
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.08);
+}
+
+.descricao{
+  font-size:13px;
+  color:#666;
+  margin-top:3px;
+}
+
+.preco{
+  font-weight:bold;
+  margin:8px 0;
+}
+
+.botao{
+  background:#E30613;
+  color:white;
+  border:none;
+  padding:10px;
+  width:100%;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+.carrinho{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#111;
+  color:white;
+  padding:15px;
+  max-height:260px;
+  overflow:auto;
+  border-top-left-radius:20px;
+  border-top-right-radius:20px;
+}
+
+.item-carrinho{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+  font-size:14px;
+}
+
+.qtd{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.qtd button{
+  background:#E30613;
+  color:white;
+  border:none;
+  width:25px;
+  height:25px;
+  border-radius:6px;
+}
+
+.remover{
+  background:#555;
+  color:white;
+  border:none;
+  padding:3px 6px;
+  border-radius:6px;
+  font-size:11px;
+}
+
+.total{
+  font-weight:bold;
+  margin-top:10px;
+}
+
+.finalizar{
+  background:#25D366;
+  border:none;
+  padding:12px;
+  width:100%;
+  border-radius:10px;
+  font-weight:bold;
+}
+</style>
+
+<script>
+window.addEventListener("scroll", function(){
+  let header = document.querySelector("header");
+  if(window.scrollY > 50){
+    header.classList.add("shrink");
+  } else {
+    header.classList.remove("shrink");
+  }
+});
+
+let carrinho = [];
+
+function adicionar(nome, preco){
+  let itemExistente = carrinho.find(item => item.nome === nome);
+  if(itemExistente){
+    itemExistente.qtd++;
+  } else {
+    carrinho.push({nome:nome, preco:preco, qtd:1});
+  }
+  atualizarCarrinho();
+}
+
+function alterarQtd(nome, delta){
+  let item = carrinho.find(i => i.nome === nome);
+  if(!item) return;
+
+  item.qtd += delta;
+
+  if(item.qtd <= 0){
+    carrinho = carrinho.filter(i => i.nome !== nome);
+  }
+
+  atualizarCarrinho();
+}
+
+function removerItem(nome){
+  carrinho = carrinho.filter(i => i.nome !== nome);
+  atualizarCarrinho();
+}
+
+function atualizarCarrinho(){
+  let lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  let total = 0;
+
+  carrinho.forEach(function(item){
+    total += item.preco * item.qtd;
+
+    lista.innerHTML += `
+      <div class="item-carrinho">
+        <div>
+          ${item.qtd}x ${item.nome}<br>
+          R$ ${(item.preco * item.qtd).toFixed(2)}
+        </div>
+        <div class="qtd">
+          <button onclick="alterarQtd('${item.nome}', -1)">-</button>
+          <button onclick="alterarQtd('${item.nome}', 1)">+</button>
+          <button class="remover" onclick="removerItem('${item.nome}')">x</button>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("total").innerText = "Total: R$ " + total.toFixed(2);
+}
+
+function finalizar(){
+  if(carrinho.length === 0){
+    alert("Adicione pelo menos 1 item!");
+    return;
+  }
+
+  let nome = prompt("Digite seu nome:");
+  if(!nome) return;
+
+  let endereco = prompt("Digite seu endereço:");
+  if(!endereco) return;
+
+  let mensagem = "🍕 *PEDIDO*%0A";
+  mensagem += "Nome: " + nome + "%0A";
+  mensagem += "Endereço: " + endereco + "%0A%0A";
+  mensagem += "Itens:%0A";
+
+  let total = 0;
+
+  carrinho.forEach(function(item){
+    mensagem += item.qtd + "x " + item.nome + " - R$ " + (item.preco * item.qtd).toFixed(2) + "%0A";
+    total += item.preco * item.qtd;
+  });
+
+  mensagem += "%0ATotal: R$ " + total.toFixed(2);
+
+  window.location.href = "https://wa.me/5581998109884?text=" + mensagem;
+}
+</script>
+
+</head>
+
+<body>
+
+<header>
+<img src="https://i.imgur.com/Pj5pQxK.png" class="logo">
+<h3>🍕 Pizzaria Olinda</h3>
+</header>
+
+<div class="container">
+
+<h2>🍕 Pizzas Salgadas</h2>
+
+<div class="card"><h3>Mussarela</h3><div class="preco">R$ 25,00</div><button class="botao" onclick="adicionar('Pizza Mussarela',25)">Adicionar</button></div>
+<div class="card"><h3>Calabresa</h3><div class="preco">R$ 27,00</div><button class="botao" onclick="adicionar('Pizza Calabresa',27)">Adicionar</button></div>
+<div class="card"><h3>Calabresa com Bacon</h3><div class="preco">R$ 30,00</div><button class="botao" onclick="adicionar('Pizza Calabresa com Bacon',30)">Adicionar</button></div>
+<div class="card"><h3>Frango</h3><div class="preco">R$ 27,00</div><button class="botao" onclick="adicionar('Pizza Frango',27)">Adicionar</button></div>
+<div class="card"><h3>Frango com Catupiry</h3><div class="preco">R$ 30,00</div><button class="botao" onclick="adicionar('Pizza Frango com Catupiry',30)">Adicionar</button></div>
+<div class="card"><h3>Frango com Bacon</h3><div class="preco">R$ 30,00</div><button class="botao" onclick="adicionar('Pizza Frango com Bacon',30)">Adicionar</button></div>
+<div class="card"><h3>Rústica</h3><div class="descricao">(mussarela, bacon e alho frito)</div><div class="preco">R$ 30,00</div><button class="botao" onclick="adicionar('Pizza Rústica',30)">Adicionar</button></div>
+<div class="card"><h3>Quatro Queijos</h3><div class="descricao">(mussarela, gorgonzola, provolone e catupiry)</div><div class="preco">R$ 32,00</div><button class="botao" onclick="adicionar('Pizza Quatro Queijos',32)">Adicionar</button></div>
+<div class="card"><h3>Camarão com Catupiry</h3><div class="preco">R$ 32,00</div><button class="botao" onclick="adicionar('Pizza Camarão com Catupiry',32)">Adicionar</button></div>
+<div class="card"><h3>Sertaneja</h3><div class="descricao">(mussarela, charque e queijo coalho)</div><div class="preco">R$ 40,00</div><button class="botao" onclick="adicionar('Pizza Sertaneja',40)">Adicionar</button></div>
+
+<h2>🍫 Pizzas Doces</h2>
+
+<div class="card"><h3>Romeu e Julieta</h3><div class="descricao">(mussarela, cream cheese e goiabada)</div><div class="preco">R$ 35,00</div><button class="botao" onclick="adicionar('Pizza Romeu e Julieta',35)">Adicionar</button></div>
+<div class="card"><h3>Cartola</h3><div class="preco">R$ 35,00</div><button class="botao" onclick="adicionar('Pizza Cartola',35)">Adicionar</button></div>
+
+<h2>🧀 Bordas Recheadas</h2>
+
+<div class="card"><h3>Borda Catupiry</h3><div class="preco">R$ 5,00</div><button class="botao" onclick="adicionar('Borda Catupiry',5)">Adicionar</button></div>
+<div class="card"><h3>Borda Cheddar</h3><div class="preco">R$ 5,00</div><button class="botao" onclick="adicionar('Borda Cheddar',5)">Adicionar</button></div>
+<div class="card"><h3>Borda Chocolate</h3><div class="preco">R$ 7,00</div><button class="botao" onclick="adicionar('Borda Chocolate',7)">Adicionar</button></div>
+
+</div>
+
+<div class="carrinho">
+<div id="lista"></div>
+<div class="total" id="total">Total: R$ 0.00</div>
+<button class="finalizar" onclick="finalizar()">Finalizar Pedido</button>
+</div>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
